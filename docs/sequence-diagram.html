@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AutoFlow — Lead Lifecycle</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root { --ink:#14171a; --muted:#5b6770; --line:#d8dee3; --accent:#2f9e6b; --bg:#ffffff; }
+  * { box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         color:var(--ink); background:#eef1f3; margin:0; padding:32px; }
+  .page { max-width:1180px; margin:0 auto; background:var(--bg);
+           border:1px solid var(--line); border-radius:14px; padding:40px 48px 48px;
+           box-shadow:0 6px 28px rgba(0,0,0,.07); }
+  h1 { font-size:24px; margin:0 0 4px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 28px; }
+  .diagram { border:1px solid var(--line); border-radius:10px; padding:18px;
+             background:#fafbfc; overflow-x:auto; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px 26px; margin-top:18px;
+            font-size:12.5px; color:var(--muted); }
+  .legend b { color:var(--ink); }
+  .foot { margin-top:34px; padding-top:18px; border-top:1px solid var(--line);
+          font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; }
+  .pill { display:inline-block; background:#e3f3ec; color:#2f9e6b; font-weight:600;
+          font-size:11px; padding:3px 9px; border-radius:999px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>AutoFlow &mdash; Lead Lifecycle <span class="pill">SEQUENCE</span></h1>
+  <p class="sub">One inbound lead, end to end &middot; including the no-key fallback path</p>
+
+  <div class="diagram">
+    <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant U as Lead source<br/>(form/Zapier/CRM)
+  participant W as Webhook (FastAPI)
+  participant A as AI agent
+  participant D as Store (SQL)
+  participant N as Email + Slack
+  U->>W: POST /webhook/lead (any JSON)
+  W->>W: validate + normalize
+  W->>A: qualify(name,email,message,source)
+  alt OPENAI_API_KEY set
+    A->>A: OpenAI structured JSON
+  else no key
+    A->>A: deterministic rules
+  end
+  A-->>W: score, category, intent
+  W->>D: persist structured lead
+  alt qualified (score >= 40, not spam)
+    W->>N: owner email + Slack post
+    W->>D: status = notified
+  else spam / cold
+    W->>D: stored silently
+  end
+  W-->>U: 200 ok (fast ack)
+  Note over W,N: dashboard reads /api/leads live
+    </pre>
+  </div>
+
+  <div class="legend">
+    <span><b>Idempotent &amp; fast</b> &mdash; 200-ack so upstream senders never retry-storm</span>
+    <span><b>Degrades gracefully</b> &mdash; no model key still produces structured, stored, demoable leads</span>
+    <span><b>Routing built in</b> &mdash; qualification decides notify vs. silent, the core of "automating lead processing"</span>
+  </div>
+
+  <div class="foot">
+    <span>AutoFlow &mdash; reference automation build</span>
+    <span>Waseem Iftikhar &mdash; AI / Automation Engineer</span>
+  </div>
+</div>
+<script>mermaid.initialize({ startOnLoad:true, theme:"base",
+  themeVariables:{ fontFamily:"Inter, -apple-system, Arial, sans-serif", fontSize:"14px",
+  primaryColor:"#ffffff", primaryBorderColor:"#c4ccd2", lineColor:"#8a949c", primaryTextColor:"#14171a" }});</script>
+</body>
+</html>
