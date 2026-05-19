@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+ @page{size:Letter;margin:0}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+ html,body{font-family:'Inter',system-ui,sans-serif;color:#0a0a0a;background:#fff;-webkit-font-smoothing:antialiased;font-size:10.5pt;line-height:1.5;letter-spacing:-.005em}
+ body{width:8.5in;min-height:11in;padding:.55in .6in}
+ .hero{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:2px solid #0a0a0a;margin-bottom:20px}
+ .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#2f9e6b,#1f6f6b);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0}
+ .ht{flex:1}.ht h1{font-size:21pt;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+ .ht .s{font-size:10.5pt;color:#525252;font-weight:500;margin-top:3px}
+ .hm{text-align:right;font-size:8.5pt;color:#1f6f6b;font-family:'JetBrains Mono',monospace;font-weight:600}
+ h2{font-size:13pt;font-weight:700;letter-spacing:-.02em;margin:16px 0 7px}h2:first-of-type{margin-top:6px}
+ p{margin-bottom:8px;color:#404040}p strong{color:#0a0a0a;font-weight:600}
+ .arch{background:#fafafa;border:1px solid #e7e5e4;border-radius:8px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:8.5pt;line-height:1.55;color:#404040;white-space:pre;margin:6px 0 12px}
+ .arch .v{color:#1f6f6b;font-weight:600}
+ .pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+ .pill{padding:3px 8px;border-radius:6px;background:#e3f3ec;border:1px solid #bfe3d3;color:#1f6f6b;font-family:'JetBrains Mono',monospace;font-size:8.5pt;font-weight:500}
+ .callout{background:#e3f3ec;border-left:3px solid #2f9e6b;padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0 12px;font-size:9.5pt;color:#0f4536}
+ footer{margin-top:18px;padding-top:12px;border-top:1px solid #e7e5e4;display:flex;justify-content:space-between;font-size:9pt;color:#737373}
+ footer .n{color:#0a0a0a;font-weight:600}
+</style></head><body>
+ <div class="hero"><span class="logo">AF</span><div class="ht"><h1>AutoFlow — AI Lead-Automation Pipeline</h1><div class="s">Inbound lead → AI qualifies & structures → stored → routed notifications → dashboard</div></div><div class="hm">autoflow-xi-ashy.vercel.app</div></div>
+
+ <h2>The problem</h2>
+ <p>A digital-operations agency automates daily processes for e-commerce and local-service businesses. A recurring need across clients: inbound leads (web forms, Zapier, CRMs) that must be qualified, structured, stored and routed to the right people — fast, reliably, and without alert fatigue.</p>
+
+ <h2>The build</h2>
+ <p>A FastAPI service: a webhook accepts any upstream JSON and 200-acks fast so senders never retry-storm; an OpenAI agent scores the lead 0–100 and tags category (hot/warm/cold/spam/support) + intent, with a deterministic fallback so it never blocks; the structured lead persists behind a Postgres/MySQL interface; qualified leads (score ≥ 40, not spam) auto-notify the owner via email + Slack while spam/cold are stored silently; a live dashboard shows KPIs and the lead table.</p>
+
+ <h2>Architecture</h2>
+ <div class="arch">Web form / Zapier / CRM / API
+   └─▶ <span class="v">POST /webhook/lead</span> ─▶ validate + normalize
+         └─▶ <span class="v">AI qualify</span> (OpenAI · deterministic fallback)
+               └─▶ persist (<span class="v">LeadStore</span>: Postgres / MySQL)
+                     ├─▶ qualified → owner email + Slack
+                     └─▶ spam / cold → stored silently
+                           └─▶ live dashboard</div>
+ <p>OpenAI, the datastore, email and Slack each sit behind an interface — wiring real credentials and a database is configuration, not a rewrite. With no keys the deterministic qualifier + in-memory store + dry-run notifications run, so the demo is always live and testable offline.</p>
+
+ <div class="callout"><strong>Why it matters:</strong> webhook-safe (fast ack, no retry storms), no alert fatigue (qualification decides notify vs. silent), and graceful degradation — how automations stay alive in production rather than failing silently.</div>
+
+ <h2>Stack</h2>
+ <div class="pills"><span class="pill">Python</span><span class="pill">FastAPI</span><span class="pill">OpenAI</span><span class="pill">Postgres / MySQL</span><span class="pill">Slack + email</span><span class="pill">Vercel</span></div>
+
+ <footer><div><span class="n">Waseem Iftikhar</span> · AI / Backend Engineer</div><div>Portfolio case study</div></footer>
+</body></html>
